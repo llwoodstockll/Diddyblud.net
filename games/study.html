@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rutina Quest — Spanish Study Mode</title>
+<style>
+:root{
+  --bg:#0b1020; --panel:#151c33; --panel2:#1c2542; --text:#f5f7ff; --muted:#aeb8d5;
+  --accent:#7c5cff; --accent2:#26d9a0; --danger:#ff5c7a; --gold:#ffd166; --border:#303b61;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:
+radial-gradient(circle at 20% 0%,#202a58 0,transparent 34%),radial-gradient(circle at 90% 10%,#33205a 0,transparent 30%),var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit} button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:24px 18px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.logo{font-weight:900;font-size:25px;letter-spacing:-.5px}.logo span{color:var(--accent2)}
+.stats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#151b31;border:1px solid var(--border);padding:9px 13px;border-radius:999px;color:var(--muted);font-weight:700}
+.pill b{color:var(--text)}
+.hero{background:linear-gradient(135deg,#1c2650,#171c35);border:1px solid var(--border);border-radius:24px;padding:30px;box-shadow:0 18px 50px #0005}
+.hero h1{font-size:clamp(32px,6vw,58px);margin:0 0 8px;line-height:1}.hero p{color:var(--muted);font-size:17px;max-width:700px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.mode{border:1px solid var(--border);background:var(--panel);border-radius:17px;padding:18px;text-align:left;color:var(--text);transition:.15s;min-height:125px}
+.mode:hover{transform:translateY(-3px);border-color:#665ca5;background:var(--panel2)}
+.mode strong{display:block;font-size:18px;margin:8px 0}.mode small{color:var(--muted);line-height:1.35}.icon{font-size:27px}
+#study{display:none}
+.studybar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.progress{height:9px;background:#202943;border-radius:99px;overflow:hidden;flex:1}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.25s}
+.back{background:transparent;border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:clamp(22px,5vw,48px);text-align:center;min-height:430px;display:flex;flex-direction:column;justify-content:center}
+.modeLabel{color:var(--accent2);font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:12px}
+.question{font-size:clamp(28px,5vw,46px);font-weight:900;margin:18px auto;max-width:850px}
+.sub{color:var(--muted);margin-bottom:20px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;width:100%;margin:auto}
+.answer{background:#202943;border:1px solid #344065;color:var(--text);border-radius:15px;padding:17px;text-align:left;font-weight:700;min-height:62px}
+.answer:hover{border-color:#796be1;background:#293454}.answer.correct{border-color:var(--accent2);background:#123d37}.answer.wrong{border-color:var(--danger);background:#4a2130}
+.feedback{min-height:28px;margin-top:18px;font-weight:800}.good{color:var(--accent2)}.bad{color:#ff8da2}
+.typebox{width:min(680px,100%);margin:auto;display:flex;gap:9px}.typebox input{flex:1;background:#0f1528;border:1px solid var(--border);color:white;padding:16px;border-radius:14px;outline:none}.typebox input:focus{border-color:var(--accent)}
+.primary{background:var(--accent);border:0;color:#fff;padding:14px 20px;border-radius:14px;font-weight:900}
+.flash{width:min(700px,100%);margin:auto;perspective:900px}.flashcard{height:260px;position:relative;cursor:pointer;transform-style:preserve-3d;transition:.45s}.flashcard.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--border);border-radius:22px;background:#202943;display:flex;align-items:center;justify-content:center;padding:30px;font-size:35px;font-weight:900}.face.back{transform:rotateY(180deg);color:var(--accent2);background:#172c32}
+.flashhint{color:var(--muted);margin:13px}.flashcontrols{display:flex;justify-content:center;gap:10px}
+.results{text-align:center}.results h2{font-size:42px;margin-bottom:6px}.score{font-size:60px;font-weight:900;color:var(--gold)}
+.review{margin-top:25px;text-align:left}.review div{padding:11px 0;border-bottom:1px solid var(--border)}
+@media(max-width:750px){.modes{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.stats{justify-content:flex-start}.typebox{flex-direction:column}}
+@media(max-width:470px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">🇪🇸 Rutina <span>Quest</span></div>
+  <div class="stats">
+    <div class="pill">⭐ XP <b id="xp">0</b></div>
+    <div class="pill">🔥 Streak <b id="streak">0</b></div>
+    <div class="pill">✓ Mastered <b id="mastered">0</b></div>
+  </div>
+</header>
+
+<section id="home">
+  <div class="hero">
+    <h1>Daily Routine<br>Study Mode</h1>
+    <p>Practice the vocabulary from your Unit 1 “Rutina Diaria” sheet with quick questions, flashcards, and a timed challenge.</p>
+    <div class="modes">
+      <button class="mode" onclick="start('learn')"><div class="icon">🎯</div><strong>Learn</strong><small>Multiple choice with instant feedback.</small></button>
+      <button class="mode" onclick="start('type')"><div class="icon">⌨️</div><strong>Type It</strong><small>Translate the word yourself.</small></button>
+      <button class="mode" onclick="start('flash')"><div class="icon">🃏</div><strong>Flashcards</strong><small>Flip cards and mark what you know.</small></button>
+      <button class="mode" onclick="start('speed')"><div class="icon">⚡</div><strong>Speed Round</strong><small>60 seconds. Get as many right as you can.</small></button>
+    </div>
+  </div>
+</section>
+
+<section id="study">
+  <div class="studybar">
+    <button class="back" onclick="goHome()">← Menu</button>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="pill" id="counter">1 / 10</div>
+  </div>
+  <div class="card" id="card"></div>
+</section>
+</div>
+
+<script>
+const words = [{"es": "acostarse (o→ue)", "en": "to go to bed", "cat": "reflexive"}, {"es": "bañarse", "en": "to take a bath", "cat": "reflexive"}, {"es": "cepillarse el pelo", "en": "to brush one's hair", "cat": "reflexive"}, {"es": "cepillarse los dientes", "en": "to brush one's teeth", "cat": "reflexive"}, {"es": "despertarse (e→ie)", "en": "to wake up", "cat": "reflexive"}, {"es": "ducharse", "en": "to take a shower", "cat": "reflexive"}, {"es": "lavarse la cara", "en": "to wash one's face", "cat": "reflexive"}, {"es": "lavarse las manos", "en": "to wash one's hands", "cat": "reflexive"}, {"es": "levantarse", "en": "to get up", "cat": "reflexive"}, {"es": "prepararse", "en": "to get ready", "cat": "reflexive"}, {"es": "peinarse", "en": "to comb one's hair", "cat": "reflexive"}, {"es": "ponerse", "en": "to put on", "cat": "reflexive"}, {"es": "quitarse", "en": "to take off", "cat": "reflexive"}, {"es": "secarse", "en": "to dry (oneself)", "cat": "reflexive"}, {"es": "vestirse", "en": "to dress (oneself)", "cat": "reflexive"}, {"es": "deber", "en": "should (one must)", "cat": "other"}, {"es": "querer", "en": "to want", "cat": "other"}, {"es": "preferir", "en": "to prefer", "cat": "other"}, {"es": "ir", "en": "to go", "cat": "other"}, {"es": "manejar / conducir", "en": "to drive", "cat": "other"}, {"es": "a veces", "en": "sometimes", "cat": "frequency"}, {"es": "generalmente", "en": "generally", "cat": "frequency"}, {"es": "nunca", "en": "never", "cat": "frequency"}, {"es": "normalmente", "en": "normally", "cat": "frequency"}, {"es": "siempre", "en": "always", "cat": "frequency"}, {"es": "el baño / el cuarto de baño", "en": "bathroom", "cat": "bathroom"}, {"es": "el cepillo", "en": "brush", "cat": "bathroom"}, {"es": "el champú", "en": "shampoo", "cat": "bathroom"}, {"es": "la ducha", "en": "shower", "cat": "bathroom"}, {"es": "el espejo", "en": "mirror", "cat": "bathroom"}, {"es": "el jabón", "en": "soap", "cat": "bathroom"}, {"es": "la pasta de dientes", "en": "toothpaste", "cat": "bathroom"}, {"es": "la toalla", "en": "towel", "cat": "bathroom"}, {"es": "a las...", "en": "at... (time)", "cat": "time"}, {"es": "al mediodía", "en": "at noon", "cat": "time"}, {"es": "antes de", "en": "before", "cat": "time"}, {"es": "después", "en": "afterward / then", "cat": "time"}, {"es": "después de", "en": "after", "cat": "time"}, {"es": "finalmente", "en": "finally", "cat": "time"}, {"es": "los fines de semana", "en": "weekends", "cat": "time"}, {"es": "luego", "en": "later", "cat": "time"}, {"es": "por la mañana", "en": "in the morning", "cat": "time"}, {"es": "por la noche", "en": "at night", "cat": "time"}, {"es": "por la tarde", "en": "in the afternoon", "cat": "time"}, {"es": "primero", "en": "first", "cat": "time"}, {"es": "por último", "en": "finally", "cat": "time"}, {"es": "tarde", "en": "late", "cat": "time"}, {"es": "temprano", "en": "early", "cat": "time"}, {"es": "todos los días", "en": "every day", "cat": "time"}, {"es": "arreglarse", "en": "to get ready", "cat": "additional"}, {"es": "afeitarse", "en": "to shave", "cat": "additional"}, {"es": "dormirse (o→ue)", "en": "to go to sleep, fall asleep", "cat": "additional"}, {"es": "maquillarse", "en": "to put on makeup", "cat": "additional"}, {"es": "probarse (o→ue)", "en": "to try on", "cat": "additional"}, {"es": "el despertador", "en": "alarm clock", "cat": "additional"}, {"es": "vestirse", "en": "to get dressed", "cat": "additional"}, {"es": "durante", "en": "during", "cat": "additional"}, {"es": "la crema de afeitar", "en": "shaving cream", "cat": "additional"}, {"es": "el inodoro", "en": "toilet", "cat": "additional"}, {"es": "el lavabo", "en": "sink", "cat": "additional"}, {"es": "el maquillaje", "en": "makeup", "cat": "additional"}, {"es": "el secador", "en": "hair dryer", "cat": "additional"}, {"es": "mirarse", "en": "to look at oneself", "cat": "additional"}, {"es": "almorzar (o→ue)", "en": "to eat lunch", "cat": "daily"}, {"es": "ayudar", "en": "to help", "cat": "daily"}, {"es": "beber", "en": "to drink", "cat": "daily"}, {"es": "caminar", "en": "to walk", "cat": "daily"}, {"es": "cenar", "en": "to eat dinner", "cat": "daily"}, {"es": "comer", "en": "to eat", "cat": "daily"}, {"es": "desayunar", "en": "to eat breakfast", "cat": "daily"}, {"es": "dormir", "en": "to sleep", "cat": "daily"}, {"es": "empezar (e→ie)", "en": "to begin, start", "cat": "daily"}, {"es": "estudiar", "en": "to study", "cat": "daily"}, {"es": "hacer la tarea", "en": "to do homework", "cat": "daily"}, {"es": "jugar (u→ue)", "en": "to play", "cat": "daily"}, {"es": "*limpiar", "en": "to clean", "cat": "daily"}, {"es": "llegar", "en": "to arrive", "cat": "daily"}, {"es": "organizar", "en": "to organize", "cat": "daily"}, {"es": "practicar", "en": "to practice", "cat": "daily"}, {"es": "preparar", "en": "to prepare", "cat": "daily"}, {"es": "salir", "en": "to leave", "cat": "daily"}, {"es": "tener", "en": "to have", "cat": "daily"}, {"es": "terminar", "en": "to finish, end", "cat": "daily"}, {"es": "trabajar", "en": "to work", "cat": "daily"}, {"es": "ver", "en": "to watch / see", "cat": "daily"}, {"es": "volver (o→ue), regresar", "en": "to return", "cat": "daily"}, {"es": "¿A qué hora...?", "en": "At what time...?", "cat": "questions"}, {"es": "¿Qué...?", "en": "What...?", "cat": "questions"}, {"es": "¿Cuándo...?", "en": "When...?", "cat": "questions"}, {"es": "¿Quién...?", "en": "Who...?", "cat": "questions"}, {"es": "¿Por qué...?", "en": "Why...?", "cat": "questions"}];
+const $=id=>document.getElementById(id);
+let state={xp:+localStorage.rqxp||0,streak:+localStorage.rqstreak||0,mastered:JSON.parse(localStorage.rqmastered||"[]")};
+let mode="",deck=[],index=0,score=0,wrong=[],answered=false,timer=null,timeLeft=60;
+
+function save(){localStorage.rqxp=state.xp;localStorage.rqstreak=state.streak;localStorage.rqmastered=JSON.stringify(state.mastered);updateStats()}
+function updateStats(){$("xp").textContent=state.xp;$("streak").textContent=state.streak;$("mastered").textContent=state.mastered.length}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(m){
+  mode=m; index=0;score=0;wrong=[];answered=false;clearInterval(timer);
+  deck=shuffle(words);
+  if(m==="speed"){timeLeft=60;timer=setInterval(()=>{timeLeft--;render();if(timeLeft<=0)finish()},1000)}
+  $("home").style.display="none";$("study").style.display="block";render();
+}
+function goHome(){clearInterval(timer);$("study").style.display="none";$("home").style.display="block";updateStats()}
+function render(){
+  $("bar").style.width=(mode==="speed"?Math.max(0,(60-timeLeft)/60*100):index/deck.length*100)+"%";
+  $("counter").textContent=mode==="speed"?`⏱️ ${timeLeft}s`: `${Math.min(index+1,deck.length)} / ${deck.length}`;
+  const w=deck[index%deck.length];
+  if(mode==="flash") return renderFlash(w);
+  const label=mode==="learn"?"Choose the English meaning":mode==="type"?"Type the English meaning":"Choose the English meaning";
+  let html=`<div class="modeLabel">${label}</div><div class="question">${esc(w.es)}</div>`;
+  if(mode==="type"){
+    html+=`<div class="typebox"><input id="typed" autocomplete="off" placeholder="English translation..." onkeydown="if(event.key==='Enter')checkType()"><button class="primary" onclick="checkType()">Check</button></div>`;
+  }else{
+    const choices=shuffle([w,...shuffle(words.filter(x=>x.en!==w.en)).slice(0,3)]);
+    html+=`<div class="answers">${choices.map((x,i)=>`<button class="answer" id="a${i}" onclick='checkChoice(${JSON.stringify(x.en)},${JSON.stringify(w.en)})'>${esc(x.en)}</button>`).join("")}</div>`;
+  }
+  html+=`<div class="feedback" id="feedback"></div>`;
+  $("card").innerHTML=html;
+  if(mode==="type") setTimeout(()=>$("typed")?.focus(),50);
+}
+function checkChoice(chosen,correct){
+  if(answered)return;answered=true;
+  const ok=chosen===correct;
+  [...document.querySelectorAll(".answer")].forEach(b=>{if(b.textContent===correct)b.classList.add("correct");if(b.textContent===chosen&&!ok)b.classList.add("wrong")});
+  respond(ok,correct);
+}
+function checkType(){
+  if(answered)return;answered=true;
+  const input=$("typed");let given=input.value.trim().toLowerCase();
+  const correct=deck[index].en.toLowerCase();
+  const ok=given===correct || (given && correct.includes(given) && given.length>=4);
+  input.style.borderColor=ok?"#26d9a0":"#ff5c7a";respond(ok,deck[index].en);
+}
+function respond(ok,correct){
+  if(ok){score++;state.xp+=10;state.streak++; if(!state.mastered.includes(deck[index].es))state.mastered.push(deck[index].es); $("feedback").innerHTML=`<span class="good">✓ Correct! +10 XP</span>`}
+  else{state.streak=0;wrong.push(deck[index]);$("feedback").innerHTML=`<span class="bad">Not quite — answer: ${esc(correct)}</span>`}
+  save();
+  setTimeout(()=>{if(mode==="speed"){answered=false;index++;render()}else{index++; if(index>=deck.length)finish(); else {answered=false;render()}}},mode==="speed"?450:700);
+}
+function renderFlash(w){
+  $("card").innerHTML=`<div class="modeLabel">Flashcard</div>
+    <div class="flash"><div class="flashcard" id="flashcard" onclick="flip()">
+      <div class="face">${esc(w.es)}</div><div class="face back">${esc(w.en)}</div>
+    </div></div>
+    <div class="flashhint">Click the card to reveal the answer.</div>
+    <div class="flashcontrols"><button class="back" onclick="flashRate(false)">↩ Review again</button><button class="primary" onclick="flashRate(true)">✓ I knew it</button></div>`;
+}
+function flip(){$("flashcard").classList.toggle("flipped")}
+function flashRate(knew){
+  if(knew){state.xp+=5;if(!state.mastered.includes(deck[index].es))state.mastered.push(deck[index].es);state.streak++}else{state.streak=0;wrong.push(deck[index])}
+  save();index++;if(index>=deck.length){finish()}else render();
+}
+function finish(){
+  clearInterval(timer);
+  $("bar").style.width="100%";
+  $("card").innerHTML=`<div class="results"><div class="modeLabel">Session complete</div>
+    <h2>Nice work! 🎉</h2><div class="score">${score}</div>
+    <p class="sub">${mode==="speed"?"correct answers in 60 seconds":"correct out of "+deck.length}</p>
+    <button class="primary" onclick="start('${mode}')">Play Again</button>
+    <button class="back" style="margin-left:8px" onclick="goHome()">Menu</button>
+    ${wrong.length?`<div class="review"><b>Review these:</b>${wrong.slice(0,12).map(w=>`<div><b>${esc(w.es)}</b> — ${esc(w.en)}</div>`).join("")}</div>`:"<div class='good' style='margin-top:20px'>You cleared the session without misses!</div>"}
+  </div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+updateStats();
+</script>
+</body>
+</html>
