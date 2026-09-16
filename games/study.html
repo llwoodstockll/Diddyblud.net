@@ -63,10 +63,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:15px;ma
     <h1>Daily Routine<br>Study Mode</h1>
     <p>Practice the vocabulary from your Unit 1 “Rutina Diaria” sheet with quick questions, flashcards, and a timed challenge.</p>
     <div class="modes">
-      <button class="mode" onclick="start('learn')"><div class="icon">🎯</div><strong>Learn</strong><small>Multiple choice with instant feedback.</small></button>
-      <button class="mode" onclick="start('type')"><div class="icon">⌨️</div><strong>Type It</strong><small>Translate the word yourself.</small></button>
-      <button class="mode" onclick="start('flash')"><div class="icon">🃏</div><strong>Flashcards</strong><small>Flip cards and mark what you know.</small></button>
-      <button class="mode" onclick="start('speed')"><div class="icon">⚡</div><strong>Speed Round</strong><small>60 seconds. Get as many right as you can.</small></button>
+      <button class="mode" data-mode="learn"><div class="icon">🎯</div><strong>Learn</strong><small>Multiple choice with instant feedback.</small></button>
+      <button class="mode" data-mode="type"><div class="icon">⌨️</div><strong>Type It</strong><small>Translate the word yourself.</small></button>
+      <button class="mode" data-mode="flash"><div class="icon">🃏</div><strong>Flashcards</strong><small>Flip cards and mark what you know.</small></button>
+      <button class="mode" data-mode="speed"><div class="icon">⚡</div><strong>Speed Round</strong><small>60 seconds. Get as many right as you can.</small></button>
     </div>
   </div>
 </section>
@@ -108,10 +108,11 @@ function render(){
     html+=`<div class="typebox"><input id="typed" autocomplete="off" placeholder="English translation..." onkeydown="if(event.key==='Enter')checkType()"><button class="primary" onclick="checkType()">Check</button></div>`;
   }else{
     const choices=shuffle([w,...shuffle(words.filter(x=>x.en!==w.en)).slice(0,3)]);
-    html+=`<div class="answers">${choices.map((x,i)=>`<button class="answer" id="a${i}" onclick='checkChoice(${JSON.stringify(x.en)},${JSON.stringify(w.en)})'>${esc(x.en)}</button>`).join("")}</div>`;
+    html+=`<div class="answers">${choices.map((x,i)=>`<button class="answer" id="a${i}" data-answer="${encodeURIComponent(x.en)}">${esc(x.en)}</button>`).join("")}</div>`;
   }
   html+=`<div class="feedback" id="feedback"></div>`;
   $("card").innerHTML=html;
+  document.querySelectorAll('.answer[data-answer]').forEach(btn => btn.addEventListener('click', () => checkChoice(decodeURIComponent(btn.dataset.answer), w.en)));
   if(mode==="type") setTimeout(()=>$("typed")?.focus(),50);
 }
 function checkChoice(chosen,correct){
@@ -159,6 +160,7 @@ function finish(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 updateStats();
+document.querySelectorAll('.mode[data-mode]').forEach(btn => btn.addEventListener('click', () => start(btn.dataset.mode)));
 </script>
 </body>
 </html>
