@@ -1,11 +1,38 @@
 <!doctype html>
-<html lang=en-us>
+<html lang="en">
 <head>
-<meta charset=utf-8>
-<meta content="text/html; charset=utf-8"http-equiv=Content-Type>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Sonic 3 A.I.R.</title>
-<link rel="apple-touch-icon" sizes="256x256" href="icon.png">
-<link rel="icon" type="x-icon" href="icon.png">
-<meta http-equiv="refresh" content="0; url=http://sonic3airwebport.x10.mx/sonic3air_web.html" />
-<html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sonic AIR</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="game.css">
+  <script src="browserfs.min.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="platform.js"></script>
+</head>
+<body>
+  <main id="gameView">
+    <div id="startup"><span class="loader"></span><p>Loading Sonic 3 A.I.R.</p></div>
+    <div class="spinner pageUI hidden" id="spinner"></div>
+    <div class="emscripten pageUI hidden" id="status">Downloading game files…</div>
+    <div class="emscripten pageUI hidden"><progress hidden id="progress" max="100" value="0"></progress></div>
+    <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" aria-label="Game screen; use the keyboard to play" tabindex="0"></canvas>
+    <button id="fullscreen-toggle" type="button" onclick="toggleFullscreen()" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button>
+    <button id="mod-button" type="button" aria-label="Add a mod ZIP" title="Add a mod ZIP">Add mod</button>
+    <input id="mod-file" type="file" accept=".zip,application/zip" hidden>
+    <div id="mod-status" role="status" aria-live="polite"></div>
+  </main>
+  <section class="file_select hidden" aria-live="polite">
+    <p id="s3kPromptMessage">Couldn’t load the included ROM. Choose your own Sonic 3 & Knuckles ROM to continue.</p>
+    <label for="fileSelector" class="fileSelector">Select ROM</label>
+    <input id="fileSelector" type="file" accept=".bin,application/octet-stream" onchange="installS3kFile(this)">
+  </section>
+  <div id="ios_workaround" class="hidden" onclick="hideIOSoverlay()">Tap to start</div>
+  <section class="restart hidden"><button type="button" onclick="location.reload()">Restart game</button></section>
+  <div id="root" class="hidden"></div>
+  <script src="page-init.js"></script>
+  <script type="module" src="mods.js"></script>
+  <script async src="sonic3air_web.js"></script>
+</body>
+</html>

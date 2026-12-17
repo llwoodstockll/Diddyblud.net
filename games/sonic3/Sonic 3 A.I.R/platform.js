@@ -1,0 +1,1 @@
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => window.websim?.screenshotReady?.(), { once: true }); } else { window.websim?.screenshotReady?.(); }
